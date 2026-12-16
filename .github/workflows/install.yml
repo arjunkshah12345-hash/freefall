@@ -1,0 +1,48 @@
+name: Install
+# Installs the published release the way a person would, on clean machines, and starts it.
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest }
+          - { os: macos-15-intel }
+          - { os: windows-latest }
+          - { os: ubuntu-24.04, kind: deb }
+          - { os: ubuntu-24.04, kind: appimage }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Get-Content -Raw scripts/install.ps1 | iex
+          $app = "$env:LOCALAPPDATA\Freefall\freefall.exe"
+          if (-not (Test-Path $app)) { throw "not installed at $app" }
+          "FREEFALL_APP=$app" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install on macOS
+        if: runner.os == 'macOS'
+        run: |
+          sh < scripts/install.sh
+          ! xattr -p com.apple.quarantine /Applications/Freefall.app
+          echo "FREEFALL_APP=/Applications/Freefall.app/Contents/MacOS/freefall" >> "$GITHUB_ENV"
+      - name: Install on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq xvfb imagemagick dbus-x11
+          if [ "${{ matrix.kind }}" = deb ]; then sh < scripts/install.sh; echo "FREEFALL_APP=$(command -v freefall)" >> "$GITHUB_ENV"
+          else sudo apt-get install -yq libwebkit2gtk-4.1-0; FREEFALL_DIR="$HOME/.local/bin" sh scripts/install.sh; echo "FREEFALL_APP=$HOME/.local/bin/freefall" >> "$GITHUB_ENV"; fi
+      - name: Start it
+        shell: bash
+        run: |
+          mkdir -p shots
+          if [ "$RUNNER_OS" = Linux ]; then dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" .github/smoke.sh; else .github/smoke.sh; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "installed-${{ matrix.os }}${{ matrix.kind }}", path: shots }

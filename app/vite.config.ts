@@ -1,0 +1,21 @@
+import { resolve } from "node:path";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  clearScreen: false,
+  server: {
+    port: 1420,
+    strictPort: true,
+  },
+  build: {
+    target: "es2022",
+    minify: !process.env.TAURI_DEBUG,
+    sourcemap: !!process.env.TAURI_DEBUG,
+    rollupOptions: {
+      input: {
+        pill: resolve(__dirname, "pill.html"),
+        overlay: resolve(__dirname, "overlay.html"), settings: resolve(__dirname, "settings.html"),
+      },
+    },
+  },
+});

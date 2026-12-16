@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Freefall",
+  "identifier": "dev.freefall.desktop",
+  "build": { "beforeDevCommand": "npm run dev", "devUrl": "http://localhost:1420", "beforeBuildCommand": "npm run build", "frontendDist": "../dist" },
+  "app": {
+    "macOSPrivateApi": true,
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'", "capabilities": ["default"] },
+    "windows": [
+      { "label": "pill", "title": "Freefall", "url": "pill.html", "width": 480, "height": 72, "resizable": false, "maximizable": false, "decorations": false, "transparent": true, "shadow": false, "alwaysOnTop": true, "visibleOnAllWorkspaces": true, "contentProtected": true, "skipTaskbar": true, "acceptFirstMouse": true, "visible": false },
+      { "label": "overlay", "title": "Freefall overlay", "url": "overlay.html", "resizable": false, "decorations": false, "transparent": true, "shadow": false, "alwaysOnTop": true, "visibleOnAllWorkspaces": true, "contentProtected": true, "skipTaskbar": true, "focus": false, "focusable": false },
+      { "label": "settings", "title": "Freefall Settings", "url": "settings.html", "width": 640, "height": 700, "minWidth": 520, "minHeight": 480, "center": true, "visible": false }
+    ]
+  },
+  "bundle": {
+    "active": true, "targets": "all", "category": "Productivity", "license": "MIT",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "shortDescription": "Speak or type, and it operates your computer",
+    "macOS": { "minimumSystemVersion": "12.3", "signingIdentity": "-" }
+  }
+}

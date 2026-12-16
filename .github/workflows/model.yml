@@ -1,0 +1,29 @@
+name: Real model
+# Slow on a CPU, so it only runs on request. Fails if the model finishes the task but then keeps acting.
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix: { model: ["qwen2.5:7b", "qwen3-vl:4b-instruct"] }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake clang libclang-dev libgtk-3-dev libdbus-1-dev libxdo-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev libxrandr-dev libxi-dev libxtst-dev libx11-dev libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev xvfb openbox zenity at-spi2-core dbus-x11 imagemagick
+      - run: cargo build -p freefall-desktop --examples
+      - run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sleep 3
+          ollama pull "$MODEL"
+          ollama run "$MODEL" "Say ok"
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" .github/e2e.sh
+        env: { MODEL: "${{ matrix.model }}", E2E_SECONDS: "900", OLLAMA_CONTEXT_LENGTH: "8192" }
+      - if: always()
+        run: cat shots/e2e.txt

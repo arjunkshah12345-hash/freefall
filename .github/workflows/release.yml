@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions: { contents: read }
+jobs:
+  build: { uses: ./.github/workflows/ci.yml }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, pattern: "freefall-*" }
+      - name: Give every installer a name that stays the same between versions
+        run: |
+          mkdir dist
+          one() { set -- "$1" $(find $2); [ $# = 2 ] || { echo "expected one file, got: $*"; exit 1; }; cp "$2" "dist/$1"; }
+          one Freefall-mac-arm64.dmg "out/freefall-macos-latest -name *.dmg"
+          one Freefall-mac-intel.dmg "out/freefall-macos-15-intel -name *.dmg"
+          one Freefall-windows-x64-setup.exe "out/freefall-windows-latest -name *-setup.exe"
+          one Freefall-windows-x64.msi "out/freefall-windows-latest -name *.msi"
+          one Freefall-linux-x64.AppImage "out/freefall-ubuntu-24.04 -name *.AppImage"
+          one Freefall-linux-x64.deb "out/freefall-ubuntu-24.04 -name *.deb"
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" --title "Freefall ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md" dist/*
+        env: { GH_TOKEN: "${{ github.token }}" }
+  install:
+    needs: publish
+    uses: ./.github/workflows/install.yml

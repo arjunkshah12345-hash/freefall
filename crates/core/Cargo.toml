@@ -1,0 +1,17 @@
+[package]
+name = "freefall-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+# rustls + webpki roots (ring). No native TLS, so this does not link Security.framework.
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls-webpki-roots", "http2"] }
+base64 = "0.22"
+
+[dev-dependencies]
+tokio.workspace = true

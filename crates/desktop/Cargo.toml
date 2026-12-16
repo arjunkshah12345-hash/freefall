@@ -1,0 +1,35 @@
+[package]
+name = "freefall-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+freefall-core.workspace = true
+enigo = "0.6"
+xcap = "0.10"
+arboard = "3"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+device_query = "4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+uiautomation = "0.26"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+enigo = { version = "0.6", features = ["wayland", "libei_smol"] }
+atspi = { version = "0.30", features = ["connection", "proxies", "zbus"] }
+pollster = "0.4"
+x11rb = "0.13"
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio.workspace = true
+
+[[example]]
+name = "inspect"
+path = "examples/inspect.rs"

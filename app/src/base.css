@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfa; --raised: #ffffff; --sunk: #f0efed; --line: #dddbd7; --ink: #1b1b1a; --dim: #66645f;
+  --accent: #d9430b; --on-accent: #ffffff; --ok: #1f7a46;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1d1d1c; --raised: #2a2a28; --sunk: #141413; --line: #3d3c39; --ink: #f2f1ee; --dim: #a5a29b; --accent: #ff7a45; --on-accent: #1d0d05; --ok: #6cc592; }
+}
+* { box-sizing: border-box; margin: 0; }
+body { -webkit-user-select: none; user-select: none; cursor: default; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--raised); border-radius: 7px; padding: 5px 12px; }
+button:hover:not(:disabled) { background: var(--sunk); }
+button:disabled { opacity: .5; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 550; }
+button.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.07); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
