@@ -51,11 +51,21 @@ async function submit() {
   try { await call("say", { text }); } catch (e) { input.value = text; fail(e); }
 }
 
+const QUESTIONS: Record<string, string> = {
+  "confirmation required": "Allow this action?",
+  "terminal command": "Allow a terminal command?",
+  "purchase or payment": "Allow a purchase or payment?",
+  "delete or overwrite": "Allow deleting or overwriting?",
+  "permission or security setting": "Allow a permission or security change?",
+};
+for (const r of ["typing into a password field", "sending a message", "signing out", "posting"]) QUESTIONS[r] = `Allow ${r}?`;
+
 function approval(id: number, reason: string, action: Record<string, unknown> | null) {
   const reply = (allow: boolean) => { top.replaceChildren(); void call("approve", { id, allow }); };
+  const question = QUESTIONS[reason] ?? reason;
   const typed = action && typeof action.text === "string" ? `Types: ${action.text}` : "Freefall is waiting for you before it does this.";
-  top.replaceChildren(h("div", { className: "approval", role: "alertdialog", "aria-label": reason },
-    h("h1", {}, reason), h("p", {}, typed),
+  top.replaceChildren(h("div", { className: "approval", role: "alertdialog", "aria-label": question },
+    h("h1", {}, question), h("p", {}, typed),
     h("div", {}, h("button", { onclick: () => reply(false) }, "Don't allow"), h("button", { className: "primary", onclick: () => reply(true) }, "Allow"))));
 }
 
